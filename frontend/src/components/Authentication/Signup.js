@@ -5,7 +5,8 @@ import { VStack } from "@chakra-ui/layout";
 import { useToast } from "@chakra-ui/react";
 import React, { useState } from "react";
 import axios from "axios";
-import { createBrowserHistory } from "history";
+import { useHistory } from "react-router-dom";
+import { apiUrl } from "../../config/api";
 
 const Signup = () => {
   const [show, setShow] = useState(false);
@@ -16,9 +17,7 @@ const Signup = () => {
   const [pic, setPic] = useState();
   const [loading, setLoading] = useState(false);
   const toast = useToast();
-  const history = createBrowserHistory({
-    forceRefresh: true,
-  });
+  const history = useHistory();
 
   const handleClick = () => setShow(!show);
   const postDetails = (pics) => {
@@ -31,6 +30,7 @@ const Signup = () => {
         isClosable: true,
         position: "bottom",
       });
+      setLoading(false);
       return;
     }
 
@@ -85,6 +85,7 @@ const Signup = () => {
         isClosable: true,
         position: "bottom",
       });
+      setLoading(false);
       return;
     }
 
@@ -95,7 +96,7 @@ const Signup = () => {
         },
       };
       const { data } = await axios.post(
-        "https://chat-up-wvhi.onrender.com/api/user",
+        apiUrl("/api/user"),
         { name, email, password, pic },
         config
       );
@@ -113,7 +114,7 @@ const Signup = () => {
     } catch (error) {
       toast({
         title: "Error Occured!!",
-        description: error.response.data.message,
+        description: error.response?.data?.message || "Unable to register",
         status: "error",
         duration: 5000,
         isClosable: true,
@@ -124,11 +125,15 @@ const Signup = () => {
   };
 
   return (
-    <VStack spacing="5px" color="white">
+    <VStack spacing={4} color="gray.100">
       <FormControl id="first-name" isRequired>
         <FormLabel>Name</FormLabel>
         <Input
           placeholder="Enter Your name"
+          bg="whiteAlpha.100"
+          borderColor="whiteAlpha.300"
+          _hover={{ borderColor: "teal.200" }}
+          _focus={{ borderColor: "teal.300", boxShadow: "0 0 0 1px #4FD1C5" }}
           onChange={(e) => setName(e.target.value)}
         />
       </FormControl>
@@ -138,6 +143,10 @@ const Signup = () => {
         <Input
           type="email"
           placeholder="Enter Your Email"
+          bg="whiteAlpha.100"
+          borderColor="whiteAlpha.300"
+          _hover={{ borderColor: "teal.200" }}
+          _focus={{ borderColor: "teal.300", boxShadow: "0 0 0 1px #4FD1C5" }}
           onChange={(e) => setEmail(e.target.value)}
         />
       </FormControl>
@@ -148,10 +157,17 @@ const Signup = () => {
           <Input
             type={show ? "text" : "password"}
             placeholder="Enter Your Password"
+            bg="whiteAlpha.100"
+            borderColor="whiteAlpha.300"
+            _hover={{ borderColor: "teal.200" }}
+            _focus={{
+              borderColor: "teal.300",
+              boxShadow: "0 0 0 1px #4FD1C5",
+            }}
             onChange={(e) => setPassword(e.target.value)}
           />
           <InputRightElement width="4.5rem">
-            <Button h="1.75rem" size="sm" color="black" onClick={handleClick}>
+            <Button h="1.75rem" size="sm" colorScheme="teal" onClick={handleClick}>
               {show ? "Hide" : "Show"}
             </Button>
           </InputRightElement>
@@ -164,10 +180,17 @@ const Signup = () => {
           <Input
             type={show ? "text" : "password"}
             placeholder="Confirm Password"
+            bg="whiteAlpha.100"
+            borderColor="whiteAlpha.300"
+            _hover={{ borderColor: "teal.200" }}
+            _focus={{
+              borderColor: "teal.300",
+              boxShadow: "0 0 0 1px #4FD1C5",
+            }}
             onChange={(e) => setConfirmpassword(e.target.value)}
           />
           <InputRightElement width="4.5rem">
-            <Button h="1.75rem" size="sm" color="black" onClick={handleClick}>
+            <Button h="1.75rem" size="sm" colorScheme="teal" onClick={handleClick}>
               {show ? "Hide" : "Show"}
             </Button>
           </InputRightElement>
@@ -180,14 +203,17 @@ const Signup = () => {
           type="file"
           p={1.5}
           accept="image/*"
+          bg="whiteAlpha.100"
+          borderColor="whiteAlpha.300"
           onChange={(e) => postDetails(e.target.files[0])}
         />
       </FormControl>
 
       <Button
-        colorScheme="blue"
+        colorScheme="teal"
         width="100%"
-        style={{ marginTop: 15 }}
+        size="lg"
+        style={{ marginTop: 12 }}
         onClick={submitHandler}
         isLoading={loading}
       >

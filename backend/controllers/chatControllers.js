@@ -76,7 +76,14 @@ const createGroupChat = asyncHandler(async (req, res) => {
     return res.status(400).send({ message: "Please Fill all the fields!" });
   }
 
-  var users = JSON.parse(req.body.users);
+  let users;
+
+  try {
+    users = JSON.parse(req.body.users);
+  } catch (error) {
+    res.status(400);
+    throw new Error("Invalid users payload");
+  }
 
   if (users.length < 2) {
     return res.status(400).send("More than 2 users are required for a group");
@@ -132,7 +139,7 @@ const addToGroup = asyncHandler(async (req, res) => {
   const added = await Chat.findByIdAndUpdate(
     chatId,
     {
-      $push: { users: userId },
+      $addToSet: { users: userId },
     },
     {
       new: true,
@@ -152,7 +159,7 @@ const addToGroup = asyncHandler(async (req, res) => {
 const removeFromGroup = asyncHandler(async (req, res) => {
   const { chatId, userId } = req.body;
 
-  const removed = Chat.findByIdAndUpdate(
+  const removed = await Chat.findByIdAndUpdate(
     chatId,
     {
       $pull: { users: userId },

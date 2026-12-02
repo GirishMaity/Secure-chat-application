@@ -8,6 +8,7 @@ import ChatLoading from "./ChatLoading";
 import GroupChatModal from "./miscellaneous/GroupChatModal";
 import { Button } from "@chakra-ui/react";
 import { ChatState } from "../../Context/ChatProvider";
+import { apiUrl } from "../../config/api";
 
 const MyChats = ({ fetchAgain }) => {
   const [loggedUser, setLoggedUser] = useState();
@@ -25,10 +26,7 @@ const MyChats = ({ fetchAgain }) => {
         },
       };
 
-      const { data } = await axios.get(
-        "https://chat-up-wvhi.onrender.com/api/chat",
-        config
-      );
+      const { data } = await axios.get(apiUrl("/api/chat"), config);
       setChats(data);
     } catch (error) {
       toast({
@@ -53,19 +51,16 @@ const MyChats = ({ fetchAgain }) => {
       d={{ base: selectedChat ? "none" : "flex", md: "flex" }}
       flexDir="column"
       alignItems="center"
-      p={3}
-      // bg="white"
+      p={{ base: 0, md: 2 }}
       w={{ base: "100%", md: "31%" }}
-      borderRadius="lg"
-      //borderWidth="1px"
+      className="chat-list-panel"
     >
       <Box
         pb={3}
-        px={3}
-        fontSize={{ base: "28px", md: "30px" }}
-        fontFamily="Work sans"
-        fontWeight="bold"
-        color="white" //my chats
+        px={1}
+        fontSize={{ base: "24px", md: "24px" }}
+        fontWeight="800"
+        color="gray.50"
         d="flex"
         w="100%"
         justifyContent="space-between"
@@ -75,45 +70,48 @@ const MyChats = ({ fetchAgain }) => {
         <GroupChatModal>
           <Button
             d="flex"
-            fontSize={{ base: "17px", md: "10px", lg: "17px" }}
-            bgColor="black"
+            size="sm"
+            fontSize={{ base: "14px", md: "12px", lg: "14px" }}
+            colorScheme="teal"
             rightIcon={<AddIcon />}
-            color=""
           >
-            New Group Chat
+            New Group
           </Button>
         </GroupChatModal>
       </Box>
       <Box
         d="flex"
         flexDir="column"
-        p={3}
-        //bg="#F8F8F8" //below box
+        p={1}
         w="100%"
         h="100%"
-        borderRadius="lg"
         overflowY="hidden"
       >
         {chats ? (
-          <Stack overflowY="scroll">
+          <Stack overflowY="auto" spacing={3} pr={1}>
             {chats.map((chat) => (
               <Box
                 onClick={() => setSelectedChat(chat)}
                 cursor="pointer"
-                bg={selectedChat === chat ? "teal" : "#003333"}
-                color={selectedChat === chat ? "white" : "white"}
-                px={3}
+                bg={selectedChat === chat ? "teal.500" : "whiteAlpha.100"}
+                color="white"
+                px={4}
                 py={3}
-                borderRadius="lg"
+                borderRadius="md"
+                borderWidth="1px"
+                borderColor={
+                  selectedChat === chat ? "teal.300" : "whiteAlpha.200"
+                }
+                _hover={{ bg: selectedChat === chat ? "teal.500" : "whiteAlpha.200" }}
                 key={chat._id}
               >
-                <Text>
+                <Text fontWeight="700">
                   {!chat.isGroupChat
                     ? getSender(loggedUser, chat.users)
                     : chat.chatName}
                 </Text>
                 {chat.latestMessage && (
-                  <Text fontSize="xs">
+                  <Text fontSize="sm" color="gray.200" noOfLines={1}>
                     <b>{chat.latestMessage.sender.name} : </b>
                     {chat.latestMessage.content.length > 50
                       ? chat.latestMessage.content.substring(0, 51) + "..."

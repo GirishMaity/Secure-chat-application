@@ -7,7 +7,6 @@ import {
   DrawerContent,
   DrawerHeader,
   DrawerOverlay,
-  effect,
   Input,
   Menu,
   MenuButton,
@@ -16,12 +15,11 @@ import {
   MenuList,
   Spinner,
   Text,
-  toast,
   Tooltip,
   useDisclosure,
   useToast,
 } from "@chakra-ui/react";
-import { BellIcon, ChevronDownIcon } from "@chakra-ui/icons";
+import { BellIcon, ChevronDownIcon, SearchIcon } from "@chakra-ui/icons";
 import React, { useState } from "react";
 import { ChatState } from "../../../Context/ChatProvider";
 import ProfileModal from "./ProfileModal";
@@ -31,6 +29,7 @@ import UserListItem from "../UserAvatar/UserListItem";
 import { getSender } from "../../../config/ChatLogics";
 import { Effect } from "react-notification-badge";
 import NotificationBadge from "react-notification-badge";
+import { apiUrl } from "../../../config/api";
 
 const axios = require("axios");
 
@@ -79,13 +78,14 @@ const SideDrawer = () => {
       };
 
       const { data } = await axios.get(
-        `https://chat-up-wvhi.onrender.com/api/user?search=${search}`,
+        apiUrl(`/api/user?search=${encodeURIComponent(search)}`),
         config
       );
 
       setLoading(false);
       setSearchResult(data);
     } catch (error) {
+      setLoading(false);
       toast({
         title: "Error occured",
         description: "Failed to load the search results",
@@ -99,7 +99,7 @@ const SideDrawer = () => {
 
   const accessChat = async (userId) => {
     try {
-      setLoading(true);
+      setLoadingChat(true);
 
       const config = {
         headers: {
@@ -109,7 +109,7 @@ const SideDrawer = () => {
       };
 
       const { data } = await axios.post(
-        "https://chat-up-wvhi.onrender.com/api/chat",
+        apiUrl("/api/chat"),
         { userId },
         config
       );
@@ -120,6 +120,7 @@ const SideDrawer = () => {
       setLoadingChat(false);
       onClose();
     } catch (error) {
+      setLoadingChat(false);
       toast({
         title: "Error fetching the chat",
         description: error.message,
@@ -134,17 +135,22 @@ const SideDrawer = () => {
   return (
     <>
       <Box
+        className="topbar"
         d="flex"
         justifyContent="space-between"
         alignItems="center"
-        bg="white"
         w="100%"
-        p="5px 10px 5px 10px"
-        borderWidth="5px"
+        px={{ base: 3, md: 5 }}
+        py={3}
       >
         <Tooltip label="Search users to chat" hasArrow placement="bottom-end">
-          <Button variant="ghost" onClick={onOpen}>
-            <i class="fas fa-search"></i>
+          <Button
+            variant="ghost"
+            color="gray.100"
+            leftIcon={<SearchIcon />}
+            onClick={onOpen}
+            _hover={{ bg: "whiteAlpha.200" }}
+          >
             <Text d={{ base: "none", md: "flex" }} px="4">
               Search User
             </Text>
@@ -152,15 +158,14 @@ const SideDrawer = () => {
         </Tooltip>
         <Text
           fontSize="2xl"
-          fontFamily="Work sans"
-          color="Darkgreen"
-          fontWeight="bold"
+          color="white"
+          fontWeight="800"
         >
           Chat-Up
         </Text>
         <div>
           <Menu>
-            <MenuButton p={1}>
+            <MenuButton p={1} color="white">
               <NotificationBadge
                 count={notification.length}
                 effect={Effect.SCALE}
@@ -185,7 +190,14 @@ const SideDrawer = () => {
             </MenuList>
           </Menu>
           <Menu>
-            <MenuButton as={Button} rightIcon={<ChevronDownIcon />}>
+            <MenuButton
+              as={Button}
+              rightIcon={<ChevronDownIcon />}
+              bg="whiteAlpha.200"
+              color="white"
+              _hover={{ bg: "whiteAlpha.300" }}
+              _active={{ bg: "whiteAlpha.300" }}
+            >
               <Avatar
                 size="sm"
                 cursor="pointer"
@@ -206,8 +218,10 @@ const SideDrawer = () => {
 
       <Drawer placement="left" onClose={onClose} isOpen={isOpen}>
         <DrawerOverlay />
-        <DrawerContent>
-          <DrawerHeader borderBottomWidth="1px">Search Users</DrawerHeader>
+        <DrawerContent bg="gray.50">
+          <DrawerHeader borderBottomWidth="1px" color="gray.800">
+            Search Users
+          </DrawerHeader>
 
           <DrawerBody>
             <Box d="flex" pb={2}>

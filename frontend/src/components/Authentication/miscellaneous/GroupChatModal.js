@@ -18,12 +18,12 @@ import { useState } from "react";
 import { ChatState } from "../../../Context/ChatProvider";
 import UserBadgeItem from "../UserAvatar/UserBadgeItem";
 import UserListItem from "../UserAvatar/UserListItem";
+import { apiUrl } from "../../../config/api";
 
 const GroupChatModal = ({ children }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [groupChatName, setGroupChatName] = useState();
   const [selectedUsers, setSelectedUsers] = useState([]);
-  const [search, setSearch] = useState("");
   const [searchResult, setSearchResult] = useState([]);
   const [loading, setLoading] = useState(false);
   const toast = useToast();
@@ -46,8 +46,8 @@ const GroupChatModal = ({ children }) => {
   };
 
   const handleSearch = async (query) => {
-    setSearch(query);
     if (!query) {
+      setSearchResult([]);
       return;
     }
 
@@ -59,13 +59,13 @@ const GroupChatModal = ({ children }) => {
         },
       };
       const { data } = await axios.get(
-        `https://chat-up-wvhi.onrender.com/api/user?search=${search}`,
+        apiUrl(`/api/user?search=${encodeURIComponent(query)}`),
         config
       );
-      console.log(data);
       setLoading(false);
       setSearchResult(data);
     } catch (error) {
+      setLoading(false);
       toast({
         title: "Error Occured!",
         description: "Failed to Load the Search Results",
@@ -82,9 +82,9 @@ const GroupChatModal = ({ children }) => {
   };
 
   const handleSubmit = async () => {
-    if (!groupChatName || !selectedUsers) {
+    if (!groupChatName || selectedUsers.length < 2) {
       toast({
-        title: "Please fill all the feilds",
+        title: "Add a group name and at least two members",
         status: "warning",
         duration: 5000,
         isClosable: true,
@@ -100,7 +100,7 @@ const GroupChatModal = ({ children }) => {
         },
       };
       const { data } = await axios.post(
-        `https://chat-up-wvhi.onrender.com/api/chat/group`,
+        apiUrl("/api/chat/group"),
         {
           name: groupChatName,
           users: JSON.stringify(selectedUsers.map((u) => u._id)),

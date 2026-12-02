@@ -9,13 +9,11 @@ const Chatbox = ({ fetchAgain, setFetchAgain }) => {
   return (
     <Box
       d={{ base: selectedChat ? "flex" : "none", md: "flex" }}
-      alignItems="centre"
+      alignItems="center"
       flexDir="column"
-      p={3}
-      bg="teal"
+      p={{ base: 0, md: 2 }}
       w={{ base: "100%", md: "68%" }}
-      borderRadius="lg"
-      //borderWidth="1px"
+      className="conversation-panel"
     >
       <SingleChat fetchAgain={fetchAgain} setFetchAgain={setFetchAgain} />
     </Box>

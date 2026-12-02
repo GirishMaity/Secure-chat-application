@@ -1,16 +1,16 @@
 import { Avatar, Box, Text } from "@chakra-ui/react";
 import React from "react";
-import { ChatState } from "../../../Context/ChatProvider";
 
 const UserListItem = ({ user, handleFunction }) => {
   return (
     <Box
       onClick={handleFunction}
       cursor="pointer"
-      bg="E8E8E8"
+      bg="white"
       _hover={{
-        background: "#38B2AC",
+        background: "#0f766e",
         color: "white",
+        transform: "translateY(-1px)",
       }}
       w="100%"
       d="flex"
@@ -19,7 +19,8 @@ const UserListItem = ({ user, handleFunction }) => {
       px={3}
       py={2}
       mb={2}
-      borderRadius="lg"
+      borderRadius="md"
+      boxShadow="sm"
     >
       <Avatar
         mr={2}

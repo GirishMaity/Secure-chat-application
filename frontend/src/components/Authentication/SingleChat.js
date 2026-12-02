@@ -15,7 +15,8 @@ import animationData from "../../animations/typing.json";
 import io from "socket.io-client";
 import UpdateGroupChatModal from "./miscellaneous/UpdateGroupChatModal";
 import { ChatState } from "../../Context/ChatProvider";
-const ENDPOINT = "https://chat-up-wvhi.onrender.com/";
+import { apiUrl, SOCKET_URL } from "../../config/api";
+
 var socket, selectedChatCompare;
 
 const SingleChat = ({ fetchAgain, setFetchAgain }) => {
@@ -35,8 +36,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
       preserveAspectRatio: "xMidYMid slice",
     },
   };
-  const { selectedChat, setSelectedChat, user, notification, setNotification } =
-    ChatState();
+  const { selectedChat, setSelectedChat, user, setNotification } = ChatState();
 
   const fetchMessages = async () => {
     if (!selectedChat) return;
@@ -51,7 +51,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
       setLoading(true);
 
       const { data } = await axios.get(
-        `https://chat-up-wvhi.onrender.com/api/message/${selectedChat._id}`,
+        apiUrl(`/api/message/${selectedChat._id}`),
         config
       );
       setMessages(data);
@@ -71,7 +71,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   };
 
   const sendMessage = async (event) => {
-    if (event.key === "Enter" && newMessage) {
+    if (event.key === "Enter" && newMessage.trim()) {
       socket.emit("stop typing", selectedChat._id);
       try {
         const config = {
@@ -82,10 +82,10 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
         };
         setNewMessage("");
         const { data } = await axios.post(
-          "https://chat-up-wvhi.onrender.com/api/message",
+          apiUrl("/api/message"),
           {
-            content: newMessage,
-            chatId: selectedChat,
+            content: newMessage.trim(),
+            chatId: selectedChat._id,
           },
           config
         );
@@ -105,11 +105,13 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   };
 
   useEffect(() => {
-    socket = io(ENDPOINT);
+    socket = io(SOCKET_URL);
     socket.emit("setup", user);
     socket.on("connected", () => setSocketConnected(true));
     socket.on("typing", () => setIsTyping(true));
     socket.on("stop typing", () => setIsTyping(false));
+
+    return () => socket.disconnect();
 
     // eslint-disable-next-line
   }, []);
@@ -121,20 +123,35 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   }, [selectedChat]);
 
   useEffect(() => {
-    socket.on("message recieved", (newMessageRecieved) => {
+    if (!socket) return;
+
+    const handleIncomingMessage = (newMessageRecieved) => {
       if (
         !selectedChatCompare || // if chat is not selected or doesn't match current chat
         selectedChatCompare._id !== newMessageRecieved.chat._id
       ) {
-        if (!notification.includes(newMessageRecieved)) {
-          setNotification([newMessageRecieved, ...notification]);
-          setFetchAgain(!fetchAgain);
-        }
+        setNotification((prevNotifications) => {
+          const alreadyNotified = prevNotifications.some(
+            (notif) => notif._id === newMessageRecieved._id
+          );
+
+          return alreadyNotified
+            ? prevNotifications
+            : [newMessageRecieved, ...prevNotifications];
+        });
+        setFetchAgain((current) => !current);
       } else {
-        setMessages([...messages, newMessageRecieved]);
+        setMessages((currentMessages) => [
+          ...currentMessages,
+          newMessageRecieved,
+        ]);
       }
-    });
-  });
+    };
+
+    socket.on("message recieved", handleIncomingMessage);
+
+    return () => socket.off("message recieved", handleIncomingMessage);
+  }, [setFetchAgain, setNotification]);
 
   const typingHandler = (e) => {
     setNewMessage(e.target.value);
@@ -166,7 +183,8 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
             pb={3}
             px={2}
             w="100%"
-            fontFamily="Work sans"
+            color="gray.50"
+            fontWeight="800"
             d="flex"
             justifyContent={{ base: "space-between" }}
             alignItems="center"
@@ -200,10 +218,12 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
             flexDir="column"
             justifyContent="flex-end"
             p={3}
-            bg="#E8E8E8"
+            bg="whiteAlpha.100"
             w="100%"
             h="100%"
-            borderRadius="lg"
+            borderRadius="md"
+            borderWidth="1px"
+            borderColor="whiteAlpha.200"
             overflowY="hidden"
           >
             {loading ? (
@@ -240,9 +260,14 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
               )}
               <Input
                 variant="filled"
-                bg="#c9c9c9"
-                placeholder="Enter a message.."
+                bg="white"
+                borderRadius="md"
+                placeholder="Message"
                 value={newMessage}
+                _focus={{
+                  borderColor: "teal.300",
+                  boxShadow: "0 0 0 1px #4FD1C5",
+                }}
                 onChange={typingHandler}
               />
             </FormControl>
@@ -251,8 +276,14 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
       ) : (
         // to get socket.io on same page
         <Box d="flex" alignItems="center" justifyContent="center" h="100%">
-          <Text fontSize="3xl" pb={3} fontFamily="Work sans">
-            Click on a user to start chatting
+          <Text
+            fontSize={{ base: "2xl", md: "3xl" }}
+            pb={3}
+            color="gray.200"
+            fontWeight="700"
+            textAlign="center"
+          >
+            Select a conversation
           </Text>
         </Box>
       )}

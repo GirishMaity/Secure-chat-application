@@ -21,11 +21,11 @@ import { useState } from "react";
 import { ChatState } from "../../../Context/ChatProvider";
 import UserBadgeItem from "../UserAvatar/UserBadgeItem";
 import UserListItem from "../UserAvatar/UserListItem";
+import { apiUrl } from "../../../config/api";
 
 const UpdateGroupChatModal = ({ fetchMessages, fetchAgain, setFetchAgain }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [groupChatName, setGroupChatName] = useState();
-  const [search, setSearch] = useState("");
   const [searchResult, setSearchResult] = useState([]);
   const [loading, setLoading] = useState(false);
   const [renameloading, setRenameLoading] = useState(false);
@@ -34,8 +34,8 @@ const UpdateGroupChatModal = ({ fetchMessages, fetchAgain, setFetchAgain }) => {
   const { selectedChat, setSelectedChat, user } = ChatState();
 
   const handleSearch = async (query) => {
-    setSearch(query);
     if (!query) {
+      setSearchResult([]);
       return;
     }
 
@@ -47,10 +47,9 @@ const UpdateGroupChatModal = ({ fetchMessages, fetchAgain, setFetchAgain }) => {
         },
       };
       const { data } = await axios.get(
-        `https://chat-up-wvhi.onrender.com/api/user?search=${search}`,
+        apiUrl(`/api/user?search=${encodeURIComponent(query)}`),
         config
       );
-      console.log(data);
       setLoading(false);
       setSearchResult(data);
     } catch (error) {
@@ -77,7 +76,7 @@ const UpdateGroupChatModal = ({ fetchMessages, fetchAgain, setFetchAgain }) => {
         },
       };
       const { data } = await axios.put(
-        `https://chat-up-wvhi.onrender.com/api/chat/rename`,
+        apiUrl("/api/chat/rename"),
         {
           chatId: selectedChat._id,
           chatName: groupChatName,
@@ -85,7 +84,6 @@ const UpdateGroupChatModal = ({ fetchMessages, fetchAgain, setFetchAgain }) => {
         config
       );
 
-      console.log(data._id);
       // setSelectedChat("");
       setSelectedChat(data);
       setFetchAgain(!fetchAgain);
@@ -135,7 +133,7 @@ const UpdateGroupChatModal = ({ fetchMessages, fetchAgain, setFetchAgain }) => {
         },
       };
       const { data } = await axios.put(
-        `https://chat-up-wvhi.onrender.com/api/chat/groupadd`,
+        apiUrl("/api/chat/groupadd"),
         {
           chatId: selectedChat._id,
           userId: user1._id,
@@ -180,7 +178,7 @@ const UpdateGroupChatModal = ({ fetchMessages, fetchAgain, setFetchAgain }) => {
         },
       };
       const { data } = await axios.put(
-        `https://chat-up-wvhi.onrender.com/api/chat/groupremove`,
+        apiUrl("/api/chat/groupremove"),
         {
           chatId: selectedChat._id,
           userId: user1._id,
@@ -229,7 +227,7 @@ const UpdateGroupChatModal = ({ fetchMessages, fetchAgain, setFetchAgain }) => {
                 <UserBadgeItem
                   key={u._id}
                   user={u}
-                  admin={selectedChat.groupAdmin}
+                  admin={selectedChat.groupAdmin?._id}
                   handleFunction={() => handleRemove(u)}
                 />
               ))}

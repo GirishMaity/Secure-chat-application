@@ -1,0 +1,16 @@
+{
+  "name": "chat-up",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Portfolio-ready MERN real-time chat application",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "start:backend": "npm start --prefix backend",
+    "start:frontend": "npm start --prefix frontend",
+    "dev": "concurrently \"npm run server --prefix backend\" \"npm start --prefix frontend\"",
+    "build": "npm run build --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

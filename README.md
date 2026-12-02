@@ -1,86 +1,91 @@
-<details>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#tech-stack">Tech Used</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#prerequisites">Prerequisites</a></li>
-        <li><a href="#client-side-usageport-3000">Client-side usage</a></li>
-        <li><a href="#server-side-usageport-5000">Server-side usage</a></li>
-      </ul>
-    </li>
-  </ol>
-</details>
+# Chat-Up
 
-## About The Project
+Chat-Up is a MERN real-time messaging app upgraded for portfolio presentation. It supports JWT authentication, private chats, group chats, live typing indicators, message notifications, avatar uploads, and Socket.IO powered delivery.
 
-[![Product Name Screen Shot][product-screenshot]](https://example.com)
+![Chat-Up logo](frontend/public/logo.png)
 
-## Chat-UP
+## Tech Stack
 
-This is a Full Stack Chatting App.
-Uses Socket.io for real time communication and stores user details in encrypted format in Mongo DB Database.
+- React 17 and Chakra UI
+- Node.js and Express
+- MongoDB and Mongoose
+- Socket.IO
+- JWT authentication and bcrypt password hashing
+- Cloudinary image uploads
 
+## What Was Improved
 
-
-
-# Tech Stack
-
-**Client:** [![React][React.js]][React-url]
-
-**Server:** [![Node][Node.js]][Node-url]   [![Express][Express.js]][Express-url]
-
-**Database:** [![MongoDb][Mongo.js]][Mongo-url]
-
+- Replaced hard-coded production API URLs with environment-based frontend config.
+- Added local/deployed CORS configuration with `CLIENT_URL`.
+- Fixed login null checks, password hashing guard, group removal, duplicate group members, message `chatId` submission, and socket disconnect handling.
+- Refreshed the auth and chat UI with responsive panels, clearer conversation states, modern message bubbles, and improved metadata.
+- Added health check and production static build serving.
+- Added root scripts plus `.env.example` files for smoother setup.
 
 ## Getting Started
 
-### Prerequisites
-- Node ^10.0.0
-- npm
+### 1. Install dependencies
 
-### Client-side usage(PORT: 3000)
-```
-$ cd frontend   // go to client folder
-$ npm i         // npm install packages
-$ npm start     // run it locally
-
-// deployment for client app
-$ npm run build 
+```bash
+npm run install:all
 ```
 
-### Server-side usage(PORT: 5000)
-#### Prepare .env file
- You need to add Port number for backend, MongoDB atlas URI and create a JWT secret
-```
-PORT = 5000
-MONGO_URI = <your mongoDB atlas URI>
-JWT_SECRET = <your secret key>
-```
-#### Start
-```
-$ npm i        // npm install packages
-$ cd backend   // go to backend folder
-$ npm start    // run it locally
+Or install each app manually:
+
+```bash
+cd backend
+npm install
+
+cd ../frontend
+npm install
 ```
 
+### 2. Configure environment variables
 
+Copy the examples:
 
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+```
 
-[React.js]: https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
-[React-url]: https://reactjs.org/
-[Node.js]: https://img.shields.io/badge/node.js-000000?style=for-the-badge&logo=reactjs&logoColor=white
-[Node-url]: https://nodejs.org/en/about/
-[Express.js]: https://img.shields.io/badge/express.js-000000?style=for-the-badge&logo=expressjs&logoColor=white
-[Express-url]: https://expressjs.com/
-[Mongo.js]: https://img.shields.io/badge/mongo_db-000000?style=for-the-badge&logo=MongoDb&logoColor=white
-[Mongo-url]: https://www.mongodb.com/
-[product-screenshot]: frontend/build/logo.png
+Backend:
 
-                  
+```env
+PORT=5000
+MONGO_URI=<your-mongodb-uri>
+JWT_SECRET=<your-long-random-secret>
+CLIENT_URL=http://localhost:3000
+```
+
+Frontend:
+
+```env
+REACT_APP_API_URL=http://localhost:5000
+REACT_APP_SOCKET_URL=http://localhost:5000
+```
+
+For deployment, set `CLIENT_URL` to the deployed frontend URL. If multiple origins are needed, separate them with commas.
+
+### 3. Run locally
+
+```bash
+npm run dev
+```
+
+Backend: `http://localhost:5000`
+
+Frontend: `http://localhost:3000`
+
+Health check: `http://localhost:5000/api/health`
+
+## Portfolio Feature Ideas
+
+- Read receipts and delivered status.
+- Message search inside a selected conversation.
+- Online/offline presence and last seen.
+- Optimistic sending with retry states.
+- Conversation pinning and unread counts.
+- Admin controls for group ownership transfer.
+- Docker Compose setup with MongoDB for a cleaner demo.
+- Tests for auth, chat creation, and message delivery.

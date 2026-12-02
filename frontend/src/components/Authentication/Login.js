@@ -5,7 +5,8 @@ import { VStack } from "@chakra-ui/layout";
 import React, { useState } from "react";
 import axios from "axios";
 import { useToast } from "@chakra-ui/react";
-import { createBrowserHistory } from "history";
+import { useHistory } from "react-router-dom";
+import { apiUrl } from "../../config/api";
 
 const Login = () => {
   const [show, setShow] = useState(false);
@@ -13,9 +14,7 @@ const Login = () => {
   const [password, setPassword] = useState();
   const [loading, setLoading] = useState(false);
   const toast = useToast();
-  const history = createBrowserHistory({
-    forceRefresh: true,
-  });
+  const history = useHistory();
 
   const handleClick = () => setShow(!show);
   const submitHandler = async () => {
@@ -40,7 +39,7 @@ const Login = () => {
       };
 
       const { data } = await axios.post(
-        "https://chat-up-wvhi.onrender.com/api/user/login",
+        apiUrl("/api/user/login"),
         { email, password },
         config
       );
@@ -58,7 +57,7 @@ const Login = () => {
     } catch (error) {
       toast({
         title: "Error Occured!!",
-        description: error.response.data.message,
+        description: error.response?.data?.message || "Unable to log in",
         status: "error",
         duration: 5000,
         isClosable: true,
@@ -69,12 +68,16 @@ const Login = () => {
   };
 
   return (
-    <VStack spacing="5px" color="white">
+    <VStack spacing={4} color="gray.100">
       <FormControl id="email" isRequired>
         <FormLabel>Email</FormLabel>
         <Input
           value={email}
           placeholder="Enter Your Email"
+          bg="whiteAlpha.100"
+          borderColor="whiteAlpha.300"
+          _hover={{ borderColor: "teal.200" }}
+          _focus={{ borderColor: "teal.300", boxShadow: "0 0 0 1px #4FD1C5" }}
           onChange={(e) => setEmail(e.target.value)}
         />
       </FormControl>
@@ -86,10 +89,17 @@ const Login = () => {
             type={show ? "text" : "password"}
             placeholder="Enter Your Password"
             value={password}
+            bg="whiteAlpha.100"
+            borderColor="whiteAlpha.300"
+            _hover={{ borderColor: "teal.200" }}
+            _focus={{
+              borderColor: "teal.300",
+              boxShadow: "0 0 0 1px #4FD1C5",
+            }}
             onChange={(e) => setPassword(e.target.value)}
           />
           <InputRightElement width="4.5rem">
-            <Button h="1.75rem" size="sm" color="black" onClick={handleClick}>
+            <Button h="1.75rem" size="sm" colorScheme="teal" onClick={handleClick}>
               {show ? "Hide" : "Show"}
             </Button>
           </InputRightElement>
@@ -99,7 +109,8 @@ const Login = () => {
       <Button
         colorScheme="teal"
         width="100%"
-        style={{ marginTop: 15 }}
+        size="lg"
+        style={{ marginTop: 12 }}
         onClick={submitHandler}
         isLoading={loading}
       >

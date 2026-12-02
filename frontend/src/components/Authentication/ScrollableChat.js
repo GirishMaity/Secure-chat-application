@@ -1,5 +1,4 @@
 import { Avatar } from "@chakra-ui/avatar";
-import { color } from "@chakra-ui/react";
 import { Tooltip } from "@chakra-ui/tooltip";
 import ScrollableFeed from "react-scrollable-feed";
 import {
@@ -17,7 +16,7 @@ const ScrollableChat = ({ messages }) => {
     <ScrollableFeed>
       {messages &&
         messages.map((m, i) => (
-          <div style={{ display: "flex" , color:"white" }} key={m._id}>
+          <div style={{ display: "flex", color: "white" }} key={m._id}>
             {(isSameSender(messages, m, i, user._id) ||
               isLastMessage(messages, i, user._id)) && (
               <Tooltip label={m.sender.name} placement="bottom-start" hasArrow>
@@ -34,13 +33,16 @@ const ScrollableChat = ({ messages }) => {
             <span
               style={{
                 backgroundColor: `${
-                  m.sender._id === user._id ? "#005c4b" : "#003333"
+                  m.sender._id === user._id ? "#0f766e" : "#263238"
                 }`,
+                color: "#f8fafc",
                 marginLeft: isSameSenderMargin(messages, m, i, user._id),
                 marginTop: isSameUser(messages, m, i, user._id) ? 3 : 10,
-                borderRadius: "20px",
-                padding: "5px 15px",
+                borderRadius: "16px",
+                padding: "8px 14px",
                 maxWidth: "75%",
+                boxShadow: "0 8px 20px rgba(0, 0, 0, 0.12)",
+                wordBreak: "break-word",
               }}
             >
               {m.content}
